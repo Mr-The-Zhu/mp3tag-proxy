@@ -455,6 +455,22 @@ simply not on the page any more. Since v2.8.0 the proxy loads each track's
 own page and puts the list back where the scripts expect it, in the old form,
 so the Release scripts need no changes.
 
+### 2026-12: release pages lost their track links and renamed the release (no edit)
+
+On 11 December 2026 Beatport changed release pages again. They no longer name
+their tracks at all (the browser asks Beatport's API for them), and the
+release itself now comes under new field names: `release_id`,
+`release_name`, `release_date`, `image_url`, `release_type_id`, with the
+release type's name, `exclusive` and the artists' links gone. The Release
+scripts then showed an empty track window. Since v3.0.3 the proxy finds the
+release's tracks in its label's public track list for the release date,
+loads each track's own page as before, and turns the release back into the
+fields the scripts read (`id`, `name`, `new_release_date`, `image`, `type`,
+`exclusive`, artists with a link). The Release scripts still need no
+changes. When the track list cannot be put together in full, the proxy now
+answers with an error (502) rather than a page the scripts would read the
+wrong tracks from.
+
 ---
 
 ## Traxsource: Beatport · **Traxsource** · SoundCloud scripts (by Jordi & Claude)
