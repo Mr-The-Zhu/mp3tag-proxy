@@ -3,11 +3,11 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-24T18:46:04Z",
+    "timestamp": "2026-12-11T18:52:49Z",
     "component": {
       "type": "application",
       "name": "mp3tag_proxy.exe",
-      "version": "3.0.2"
+      "version": "3.0.3"
     },
     "properties": [
       {
