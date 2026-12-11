@@ -145,9 +145,10 @@ hand or read exactly what changed before trusting it.
 > pages cut down to what the scripts read, which a browser could not show.
 
 > **Beatport releases:** Beatport no longer puts the track list on its release
-> pages. The proxy loads each track's own page and puts the list back, so the
-> Release scripts work as before, but a release takes a few seconds longer to
-> load than a single track.
+> pages, and since December 2026 not even links to the tracks. The proxy finds
+> the tracks in the label's own track list, loads each track's page and puts
+> the list back, so the Release scripts work as before, but a release takes a
+> few seconds longer to load than a single track.
 
 ---
 
@@ -291,6 +292,15 @@ site's check could not be passed: the tray menu then shows a red dot, and
 check comes. The proxy is using Edge, Chrome or Brave in the background to pass
 it (about 5–10 s, longer on a slow connection or an older machine); it's kept
 afterwards, so following requests are fast.
+
+**Error 502 on a Beatport release**: the proxy could not put the release's
+track list together in full. Most often Beatport did not give it all the track
+pages, usually through a VPN: the proxy asks again for the missing ones for up
+to about a minute, and if some still don't come, Mp3tag gets this error rather
+than a track list made of other releases. Try again in a minute, or with
+another VPN server. `proxy.log` says what was missing and why; if it says the
+page is in a layout the proxy does not know, Beatport has changed its release
+pages again, and the proxy needs an update.
 
 **Cloudflare checks fail under Wine or Winlator**: the proxy runs there, and
 starts the browser for the check without Chrome's sandbox, which Wine does not
