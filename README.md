@@ -109,6 +109,13 @@ proxy knows and an edit does not fit, it says which one instead.
 The same check runs at every startup, so if either site changes something later
 and an update brings a new fix, the proxy tells you then too.
 
+It also notices Beatport or Traxsource scripts it does not know that still go
+to the site directly, usually files left over from an older version of the
+scripts. Those never reach the proxy, so the fixes cannot help them. The splash
+and the tray menu then say in grey how many go past the proxy, and `proxy.log`
+names them: use the current version from its author's thread instead, and the
+old files can then be deleted.
+
 The Bandcamp and Qobuz scripts need no edits: they already go through the proxy.
 
 Every edit it makes is also written out step by step in
@@ -163,9 +170,9 @@ A left or right click on the tray icon opens it.
   Edge or Chrome was found. Click it to open the log, which has the detail.
 - Grey lines follow: today's requests (in brackets, how many needed a
   Cloudflare check), when the last one came in, and whether the Beatport and
-  Traxsource scripts are up to date or need fixing. If it still says **No
-  requests yet** while you tag, Mp3tag is not going through the proxy (see
-  Troubleshooting).
+  Traxsource scripts are up to date, need fixing, or go past the proxy. If it
+  still says **No requests yet** while you tag, Mp3tag is not going through the
+  proxy (see Troubleshooting).
 
 Below them:
 
@@ -179,10 +186,10 @@ Below them:
 | About | Version and address. Click anywhere on it, press Escape, or use the close mark to dismiss it |
 | Quit | Shuts down the proxy |
 
-> On startup the proxy checks GitHub for a newer release (version numbers only,
-> nothing personal is sent). If one is available, the splash shows it and the
-> menu gets an **Update available** item. The check can be turned off in
-> Settings.
+> On startup, and once a day while it runs, the proxy checks GitHub for a newer
+> release (version numbers only, nothing personal is sent). If one is available,
+> the splash shows it and the menu gets an **Update available** item, without a
+> restart. The check can be turned off in Settings.
 
 ---
 
@@ -199,7 +206,7 @@ you can also edit by hand while the proxy is not running.
 | Faster Beatport tagging | Sends Mp3tag only what the scripts read from Beatport (see below). Off by default | `trim_pages=1` |
 | Open Bandcamp search results through the proxy | Only for PCs where Bandcamp turns Mp3tag itself away (see Troubleshooting). Off by default | `bandcamp_pages=1` |
 | Beatport and Traxsource scripts | **Find their folder automatically** (the default), or **This folder:** if they are somewhere the proxy cannot guess | `sources=D:\Mp3tag\data\sources` |
-| Check for a new version at startup | On by default | `updates_enabled=0` to turn it off |
+| Check for a new version at startup and once a day | On by default | `updates_enabled=0` to turn it off |
 | Port | 8787 unless that one is taken. Used from the next start, and every script that uses the proxy must use the same port | `port=8787` |
 
 One more setting lives in `proxy.cfg` alone: `browser_flags`, extra switches
@@ -293,6 +300,25 @@ check comes. The proxy is using Edge, Chrome or Brave in the background to pass
 it (about 5–10 s, longer on a slow connection or an older machine); it's kept
 afterwards, so following requests are fast.
 
+**Error 502 after a long wait**: now and then Beatport's search goes quiet for
+a minute or two and sends nothing at all. When a page has not come after 30
+seconds, the proxy asks once more while Mp3tag keeps waiting; if that
+one stays quiet too, Mp3tag gets this error. Try again a little later.
+`proxy.log` shows it as a `[retry]` line.
+
+**A Cloudflare check keeps failing**: look at the `[clearance]` lines in
+`proxy.log`. They name the browser and its version, and say so when the version
+is more than a year old: Cloudflare stops letting old browsers through its
+check, so update Edge, Chrome or Brave first.
+
+**Every request fails with a certificate error**: some antivirus programs and
+company networks look inside secure connections and put their own certificate
+on every site. Browsers accept it, because it is installed in Windows. Since
+3.0.4 the proxy then trusts the certificates Windows trusts as well, the way a
+browser does, and a `[tls]` line in `proxy.log` names who signed it. Certificates
+are still checked. If the line says the site is refused with Windows'
+certificates too, the antivirus or network is turning the site away itself.
+
 **Error 502 on a Beatport release**: the proxy could not put the release's
 track list together in full. Most often Beatport did not give it all the track
 pages, usually through a VPN: the proxy asks again for the missing ones for up
@@ -311,9 +337,11 @@ start the proxy again. `proxy.log` lists the switches it used. Those the proxy
 sets itself (the browser's profile folder and debugging port) are left out.
 
 **No tray icon**: the proxy did not start, or has been closed. Check `proxy.log`
-in its folder. Port 8787 may be in use by another program: choose another one
-in Settings (see **Changing the port**). If **Close after … minutes** is on in
-Settings, the proxy also closes itself after that long without requests.
+in its folder, or in `%LOCALAPPDATA%\Mp3tag Proxy` if the proxy cannot write to
+its own folder (**Open log** in the tray menu always opens the right one). Port
+8787 may be in use by another program: choose another one in Settings (see
+**Changing the port**). If **Close after … minutes** is on in Settings, the
+proxy also closes itself after that long without requests.
 
 **The proxy disappears while tagging** (Mp3tag shows error 12030): start it
 again and look at the top of the new session in `proxy.log`. If the proxy
@@ -338,8 +366,10 @@ directly, so the scripts were never pointed at the proxy; the tray menu then
 still says **No requests yet** while you tag. For the Beatport and Traxsource
 scripts that usually means the proxy did not find them: `proxy.log` lists every
 folder it looked in. Open **Settings…**, choose **This folder:** and pick yours,
-then click **Fix tagging scripts…**. For other scripts, check that their
-addresses start with `http://127.0.0.1:8787/`.
+then click **Fix tagging scripts…**. If the menu says some scripts **go past
+the proxy**, those are older files the proxy does not know: `proxy.log` names
+them, and the current version from the author's thread replaces them. For other
+scripts, check that their addresses start with `http://127.0.0.1:8787/`.
 
 **Bandcamp Search finds nothing**: it needs the proxy running. If it is, look
 at `proxy.log`: a `[bandcamp]` line says how many results came back, and says
