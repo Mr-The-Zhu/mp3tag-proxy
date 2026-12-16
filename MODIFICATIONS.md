@@ -19,6 +19,12 @@ with `http://127.0.0.1:8787` in specific lines of the script files.
   **Do not touch** `.settings` files: editing them causes errors like  
   `ERROR(Settings): expected value, got 'B' (66)`.
 - Use targeted find/replace, only change the lines listed here.
+- The edits are written for the current versions of the scripts, by file name.
+  Files from an older version can have other names and are not covered here;
+  replace them with the current version instead. Since v3.0.4 the proxy points
+  them out: when it finds a Beatport or Traxsource script it does not know that
+  still goes to the site directly, the splash, the tray menu and `proxy.log`
+  say so, and the log names the files.
 
 ---
 
